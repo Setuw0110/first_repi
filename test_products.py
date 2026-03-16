@@ -1,24 +1,28 @@
 import requests 
 import pytest 
 
+@pytest.fixture
+def product():
+  response = requests.get("https://fakestoreapi.com/products/1")
+  return response.json()
+
 def test_status_code():
   response = requests.get("https://fakestoreapi.com/products/1")
   assert response.status_code == 200
+
+def test_id(product):
+    assert product["id"] == 1 
   
-def test_id():
-  response = requests.get("https://fakestoreapi.com/products/1")
-  data = response.json()
-  assert data["id"] == 1 
-  
-def test_price():
+@pytest.fixture
+def products():
   response = requests.get("https://fakestoreapi.com/products")
-  data = response.json()
-  for product in data:
+  return response.json()
+  
+def test_price(products):
+  for product in products:
     assert product["price"] > 0
     
-def test_rate():
-  response = requests.get("https://fakestoreapi.com/products")
-  data = response.json()
-  for product in data:
-    assert product["rating"]["rate"] > 0
+def test_rate(products):
+    for product in products:
+      assert product["rating"]["rate"] > 0
     
